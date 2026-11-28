@@ -1,0 +1,6 @@
+/target
+/web/pkg
+# never commit game data: map packages are loaded from the visitor's own computer
+*.r6p
+map.json
+*.forge

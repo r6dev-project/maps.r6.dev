@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maps Online · Fan Map Explorer</title>
+<meta name="description" content="Unofficial, fan-made 3D map explorer. Fly through maps with noclip, rendered on your own GPU. No game files are hosted on this site.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="fanbar" role="note">
+  <span class="fanbar-tag" data-i18n="fan.tag">FAN PROJECT</span>
+  <span data-i18n="fan.short">Unofficial and fan-made. Not affiliated with or endorsed by Ubisoft. No game files are hosted here.</span>
+  <a href="#disclaimer" data-i18n="fan.more">Read more</a>
+</div>
+
+<header class="top">
+  <a class="brand" href="#" aria-label="Maps Online">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-text">MAPS<b>ONLINE</b></span>
+  </a>
+  <nav class="nav">
+    <a href="#load" data-i18n="nav.load">Load maps</a>
+    <a href="#how" data-i18n="nav.how">How it works</a>
+    <a href="#disclaimer" data-i18n="nav.disclaimer">Disclaimer</a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language">
+    <button data-lang="en" class="on">EN</button><button data-lang="de">DE</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="load">
+    <div class="hero-copy">
+      <p class="kicker" data-i18n="hero.kicker">COMMUNITY MAP EXPLORER</p>
+      <h1 data-i18n-html="hero.title">Every map.<br>Every season.<br><em>Noclip.</em></h1>
+      <p class="lede" data-i18n="hero.lede">Fly freely through Rainbow Six Siege maps in 3D. Rendering runs on your own graphics card with WebGPU, and your map files never leave your computer.</p>
+      <div id="gpu-warn" class="warn" hidden></div>
+    </div>
+
+    <div class="cards">
+      <article class="card">
+        <div class="card-head"><span class="card-num">01</span><h2 data-i18n="card.pkg.title">Converted maps</h2></div>
+        <p data-i18n="card.pkg.text">Open a folder with maps saved by the R6 Map Viewer desktop app (map.json and .r6p files). Old seasons work without the old game installed. Pick one map folder or a whole maps folder.</p>
+        <label class="btn primary">
+          <input id="pick-folder" type="file" webkitdirectory directory multiple hidden>
+          <span data-i18n="card.pkg.button">Choose map folder</span>
+        </label>
+      </article>
+      <article class="card soon">
+        <div class="card-head"><span class="card-num">02</span><h2 data-i18n="card.game.title">From your game install</h2></div>
+        <p data-i18n="card.game.text">Point the site at your own Rainbow Six Siege installation and it converts the maps right here in your browser. Nothing is uploaded.</p>
+        <span class="badge" data-i18n="card.game.badge">In development</span>
+      </article>
+    </div>
+  </section>
+
+  <section class="library" id="library" hidden>
+    <div class="lib-head">
+      <h2 data-i18n="lib.title">Your maps</h2>
+      <div class="lib-tools">
+        <select id="ver-filter" aria-label="Season"></select>
+        <input id="search" type="search" data-i18n-ph="lib.search" placeholder="Search maps">
+      </div>
+    </div>
+    <p class="lib-note" data-i18n="lib.note">Read from your computer only. Nothing was uploaded.</p>
+    <div id="map-grid" class="grid"></div>
+  </section>
+
+  <section class="how" id="how">
+    <h2 data-i18n="how.title">How it works</h2>
+    <div class="steps">
+      <div class="step"><b>1</b><h3 data-i18n="how.s1.t">Your files stay local</h3><p data-i18n="how.s1.p">The browser reads the folder you choose. This site has no server for map data and stores no game files.</p></div>
+      <div class="step"><b>2</b><h3 data-i18n="how.s2.t">Your GPU renders</h3><p data-i18n="how.s2.p">The same renderer as the desktop viewer, compiled to WebAssembly, draws the map with WebGPU: shadows, glass, textures.</p></div>
+      <div class="step"><b>3</b><h3 data-i18n="how.s3.t">Noclip anywhere</h3><p data-i18n="how.s3.p">Click into the view to fly. WASD to move, Space/E up, C/Q down, Shift faster, mouse wheel sets the speed, Esc stops.</p></div>
+    </div>
+    <p class="req" data-i18n="how.req">Needs a desktop browser with WebGPU: current Chrome, Edge or Firefox on Windows. A map uses 0.3 to 1.5 GB of graphics memory.</p>
+  </section>
+</main>
+
+<!-- full-screen viewer -->
+<div id="viewer" class="viewer" hidden>
+  <canvas id="gpu"></canvas>
+  <div class="v-top">
+    <button id="v-close" class="vbtn" data-i18n="v.back">← Maps</button>
+    <div class="v-title"><span id="v-name">—</span><small id="v-ver"></small></div>
+    <div class="v-actions">
+      <button id="v-home" class="vbtn" data-i18n="v.home">Overview</button>
+      <button id="v-spawn" class="vbtn" data-i18n="v.spawn">Spawn</button>
+      <button id="v-settings-btn" class="vbtn" data-i18n="v.settings">View</button>
+    </div>
+  </div>
+  <div class="v-fan" data-i18n="fan.viewer">Unofficial fan project · not affiliated with Ubisoft · files loaded from your computer</div>
+  <div id="v-hint" class="v-hint">
+    <b data-i18n="v.hint.title">Click to noclip</b>
+    <span data-i18n="v.hint.keys">WASD move · Space/E up · C/Q down · Shift fast · Alt slow · Wheel speed · F object info · Esc stop</span>
+  </div>
+  <div id="v-cross" class="v-cross" hidden></div>
+  <div id="v-hud" class="v-hud"></div>
+  <aside id="v-info" class="v-panel v-info" hidden></aside>
+  <aside id="v-settings" class="v-panel v-settings" hidden>
+    <h3 data-i18n="set.title">View</h3>
+    <div id="set-list"></div>
+  </aside>
+  <div id="v-load" class="v-load" hidden>
+    <div class="v-load-box">
+      <p class="kicker" data-i18n="load.kicker">LOADING MAP</p>
+      <h3 id="load-name">—</h3>
+      <div class="bar"><i id="load-bar"></i></div>
+      <p id="load-text" class="load-text"></p>
+    </div>
+  </div>
+</div>
+
+<footer class="foot" id="disclaimer">
+  <div class="foot-inner">
+    <h2 data-i18n="disc.title">Disclaimer</h2>
+    <p data-i18n="disc.p1">Maps Online is an unofficial, non-commercial fan project made by the community. It is not affiliated with, endorsed, sponsored or approved by Ubisoft Entertainment.</p>
+    <p data-i18n="disc.p2">Rainbow Six, Rainbow Six Siege, Tom Clancy's and Ubisoft are trademarks of Ubisoft Entertainment in the U.S. and/or other countries. Map names are used only to identify the maps. All game content, including models, textures and maps, belongs to its respective owners.</p>
+    <p data-i18n="disc.p3">This website hosts no game files and uploads nothing. Maps are read from files on your own computer that you provide, and they are rendered locally by your browser. Only use files from a copy of the game you own.</p>
+    <p class="foot-small" data-i18n="disc.p4">Site code and interface are community work. Fonts: Barlow by Jeremy Tribby (SIL Open Font License).</p>
+  </div>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
